@@ -594,7 +594,7 @@ html.w #rates .row{padding:6px 0}html.w .fr{padding:7px 0}
 <script>
 (function(){
 'use strict';
-var VER='2026-12-01.3';
+var VER='2026-12-10.1';
 var REFRESH=30*1000, SLOW=5*60*1000, FCI_EVERY=15*60*1000,BON_EVERY=5*60*1000,LIC_EVERY=5*60*1000, RP_EVERY=10*60*1000, MU_EVERY=2*60*1000, MU_U='https://rendimientos.co/api/mundo', RP_U='https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais', API='https://data912.com';
 var $=function(s,r){return (r||document).querySelector(s);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -1456,26 +1456,38 @@ function bonTna(P,fl,t0,y){
   if(fl.length===1){var d=fl[0].d-t0;return d>0?(fl[0].m/P-1)*365/d*100:NaN;}
   return (Math.pow(1+y,30/365)-1)*365/30*100;
 }
+/* precios en vivo de data912 (letras y bonos): cierre/último (c) y variación (pct_change); compararfondos queda como respaldo */
+var BPX={};
+function bonPx(b){var x=BPX[b.ticker];if(x&&x.c>0&&isFinite(x.pc))return {p:x.c,pc:x.pc,live:true};return {p:Number(b.precio),pc:Number(b.pctChange)||0,live:false};}
 function bonBuild(j){
   var today=isoD(arNow().date),liq=j.rueda&&/^\d{4}-\d\d-\d\d$/.test(j.rueda.liquidacion||'')?isoD(j.rueda.liquidacion):today+1,t0=Math.max(liq,today),out=[];
   j.bonds.forEach(function(b){
-    var g=bonGrupo(b);if(!g||!(b.precio>0)||!b.flujos||!b.flujos.length)return;
+    var g=bonGrupo(b),px=bonPx(b);if(!g||!(px.p>0)||!b.flujos||!b.flujos.length)return;
     var fl=b.flujos.map(function(f){return {d:isoD(f.fecha),m:Number(f.monto)};}).filter(function(f){return f.d>t0&&f.m>0;});
     if(!fl.length)return;
-    var y=xirr(Number(b.precio),fl,t0);if(!isFinite(y))return;
-    out.push({t:b.ticker,g:g,ley:g==='usd'?bonLey(b.ticker):g==='bop'?'BOPREAL':'',p:Number(b.precio),pc:Number(b.pctChange)||0,v:b.vencimiento||'',y:y*100,dm:bonDur(Number(b.precio),fl,t0,y),days:Math.round(fl[fl.length-1].d-today),bullet:fl.length===1,tna:bonTna(Number(b.precio),fl,t0,y),stale:!!b.precioStale});
+    var y=xirr(px.p,fl,t0);if(!isFinite(y))return;
+    out.push({t:b.ticker,g:g,ley:g==='usd'?bonLey(b.ticker):g==='bop'?'BOPREAL':'',p:px.p,pc:px.pc,v:b.vencimiento||'',y:y*100,dm:bonDur(px.p,fl,t0,y),days:Math.round(fl[fl.length-1].d-today),bullet:fl.length===1,tna:bonTna(px.p,fl,t0,y),stale:!px.live&&!!b.precioStale});
   });
   return {rows:out};
+}
+function loadBPX(){
+  return Promise.allSettled([getJSON(API+'/live/arg_notes'),getJSON(API+'/live/arg_bonds')]).then(function(r){
+    var m={},n=0;
+    r.forEach(function(q){if(q.status!=='fulfilled'||!Array.isArray(q.value))return;q.value.forEach(function(x){if(x&&x.symbol&&x.c>0){m[x.symbol]={c:Number(x.c),pc:Number(x.pct_change)};n++;}});});
+    if(!n)throw new Error('sin precios');
+    BPX=m;
+    if(S.bonJ){try{S.bon=bonBuild(S.bonJ);}catch(e){}}
+  });
 }
 function loadBON(){
   return getJSON(BON_U).then(function(j){
     if(!j||!Array.isArray(j.bonds))throw new Error('formato');
     var jj={bonds:j.bonds.filter(bonGrupo).map(function(b){return {ticker:b.ticker,tipo:b.tipo,moneda:b.moneda,precio:b.precio,pctChange:b.pctChange,vencimiento:b.vencimiento,flujos:b.flujos,precioStale:b.precioStale};}),rueda:j.rueda};
     var r=bonBuild(jj);if(!r.rows.length)throw new Error('sin especies');
-    S.bon=r;S.bonErr=null;S.bonT=Date.now();store(BKEY,{t:Date.now(),j:jj});
+    S.bonJ=jj;S.bon=r;S.bonErr=null;S.bonT=Date.now();store(BKEY,{t:Date.now(),j:jj});
   },function(e){S.bonErr=e.message||'error';S.bonT=Date.now();throw e;});
 }
-(function(){var c=recall(BKEY);if(c&&c.j&&Array.isArray(c.j.bonds)){try{S.bon=bonBuild(c.j);}catch(e){}}})();
+(function(){var c=recall(BKEY);if(c&&c.j&&Array.isArray(c.j.bonds)){try{S.bonJ=c.j;S.bon=bonBuild(c.j);}catch(e){}}})();
 
 /* tendencia: se prueban varias funciones y se elige por R² ajustado (con preferencia por la más simple) */
 var BFN=[['lineal',function(x){return [x];},function(c,x){return c[0]+c[1]*x;}],
@@ -2197,6 +2209,7 @@ function refresh(force,skipFast){
   if(!S.fciT||now-S.fciT>=FCI_EVERY)jobs.push(loadFCI().catch(function(){}));
   if(!S.muT||now-S.muT>=MU_EVERY)jobs.push(loadMU().catch(function(){}));
   if(!S.rpT||now-S.rpT>=RP_EVERY)jobs.push(loadRP().catch(function(){}));
+  jobs.push(loadBPX().catch(function(){}));
   if(!S.bonT||now-S.bonT>=BON_EVERY)jobs.push(loadBON().catch(function(){}));
   if(S.licT&&now-S.licT>=LIC_EVERY)jobs.push(loadLIC().catch(function(){}));
   Promise.all(jobs).then(function(){
