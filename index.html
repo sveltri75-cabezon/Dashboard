@@ -439,10 +439,12 @@ details.lh .lx-ic:first-of-type{border-top:1px solid var(--line)}details.lh{padd
 .bcw{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.bcw.h{border-top:0;padding:2px 0;color:var(--mut);font-size:10.5px}.bcw span{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.bcw.h span{font-weight:500}.bcw span.u{color:var(--up)}.bcw span.d{color:var(--dn)}
 @media (max-width:900px){.card.tsr h2{grid-template-columns:minmax(0,1fr) auto auto}.card.tsr h2 i.bpl:not(.go){grid-column:2;grid-row:1;display:block;overflow:visible;white-space:nowrap;margin:0}.card.tsr h2 .ctl{grid-column:3;margin-left:8px}}
 .card.tsr h2{flex-wrap:wrap;row-gap:6px}
-#tsr{display:flex;gap:0;background:var(--sunk);padding:2px;border-radius:9px;overflow:visible}
+#tsr,#msr{display:flex;gap:0;background:var(--sunk);padding:2px;border-radius:9px;overflow:visible}
 .bdr .bv.u{color:var(--up)}.bdr .bv.d{color:var(--dn)}.bg3 b.u{color:var(--up)}.bg3 b.d{color:var(--dn)}
 html.w .r3{grid-template-columns:1.15fr 1fr 1fr .85fr}
-html.w .r2{grid-template-columns:.95fr 1.1fr .85fr 1fr 1fr}
+html.w .r2{grid-template-columns:.91fr .84fr .8fr 1fr .98fr .94fr}
+html.w .app{padding-left:14px;padding-right:14px}
+.card.mon{display:none}html.w .card.mon{display:flex}
 html.z .app{min-height:var(--ih,100vh)}
 .rpd .hsp svg{display:block;width:100%;height:34px;margin-top:6px}.rpd .rph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rpd .rpb{font-size:25px;font-weight:700;line-height:1.1}.rpd .hmu{color:var(--mut);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mnd .mur{display:grid;grid-template-columns:minmax(0,1fr) 64px auto auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line,rgba(127,127,127,.18))}.mnd .mur:first-child{border-top:0}
@@ -476,8 +478,19 @@ html.w .r1 .card .big,html.w #c-may .mayo .big,html.w #c-cau .mayo .big,html.w .
 html.w .row .p b,html.w #rates .row .p b,html.w .pf .r,html.w .fr .tn,html.w .sr .p,html.w .mnd .mur .mp,html.w #banks td,html.w .bdr .bv{font-size:17px}
 html.w .row .t b,html.w #rates .row .t b,html.w .sr b,html.w .fr .nm,html.w .mnd .mur .mn b,html.w .bdr b{font-size:16px}
 html.w .pill,html.w .r1 .card .pill{font-size:13px;padding:3px 9px}
-html.w .mnd .mur{padding:6px 0;grid-template-columns:minmax(0,1fr) 50px auto auto;gap:8px}html.w .mnd .mur .ms svg{height:20px}html.w .mnd .mur .mn b{font-size:15px}html.w .mnd .mur .pill{min-width:0}
+html.w .mnd .mur{padding:6px 0;grid-template-columns:minmax(0,1fr) 40px auto auto;gap:8px}html.w .mnd .mur .ms svg{height:20px}html.w .mnd .mur .mn b{font-size:15px}html.w .mnd .mur .pill{min-width:0}
 html.w .rpd .hsp svg{height:30px}
+#mons .row{gap:10px}#mons .row .t{flex:0 0 92px}#mons .row .t b{font-size:16px}
+#mons .row .sp{flex:1 1 0;min-width:40px;height:30px}
+#mons .row .sp svg{display:block;width:100%;height:30px}
+#mons .row .p{flex:0 0 auto;min-width:84px}#mons .row .pill{flex:0 0 auto;min-width:66px;text-align:center}
+html.w #mons .row .p b{font-size:17px}html.w #mons .row .t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.w #mons .row{padding:6px 0}
+/* pantalla ancha (6 tarjetas): columnas internas más angostas para que nada se corte */
+html.w #rates .row,html.w #mons .row{gap:6px}
+html.w #rates .row .t,html.w #mons .row .t{flex:0 0 92px;min-width:0}
+html.w #rates .row .sp,html.w #mons .row .sp{min-width:24px}
+html.w #rates .row .p,html.w #mons .row .p{min-width:64px;text-align:right}
+html.w #rates .row .pill,html.w #mons .row .pill{min-width:54px;padding:3px 5px;font-size:12px}
 html.w #rates .row{padding:6px 0}html.w .fr{padding:7px 0}
 
 @media (max-width:900px){
@@ -527,6 +540,7 @@ html.w #rates .row{padding:6px 0}html.w .fr{padding:7px 0}
     <section data-src="banks" class="card" data-tab="pizarras"><h2><span class="tt">Dólar por entidad<span class="tl" id="semd"></span></span></h2><div id="semb" class="semb"></div><div id="banks"></div><div class="tape" id="tapeb"></div></section>
     <section class="card pzm mobonly" data-tab="pizarras"><h2>Mejores</h2><div id="pzr"></div></section>
     <section class="card nw mnd" data-tab="pizarras" id="nw1"><h2>Mercados del mundo <i id="h-mu">futuros</i></h2><div id="c-mu"></div></section>
+    <section data-src="bcra" class="card tsr mon" data-tab="tasas"><h2>Monetarias BCRA <i class="bpl" id="msr"><span class="brs" data-q="30">30 d</span><span class="brs" data-q="90">90 d</span><span class="brs" data-q="365">1 año</span></i></h2><div id="mons"></div></section>
   </div>
 
   <div class="r3">
@@ -594,7 +608,7 @@ html.w #rates .row{padding:6px 0}html.w .fr{padding:7px 0}
 <script>
 (function(){
 'use strict';
-var VER='2026-12-10.1';
+var VER='2026-12-11.1';
 var REFRESH=30*1000, SLOW=5*60*1000, FCI_EVERY=15*60*1000,BON_EVERY=5*60*1000,LIC_EVERY=5*60*1000, RP_EVERY=10*60*1000, MU_EVERY=2*60*1000, MU_U='https://rendimientos.co/api/mundo', RP_U='https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais', API='https://data912.com';
 var $=function(s,r){return (r||document).querySelector(s);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -633,7 +647,7 @@ function pushHist(k,v){var h=S.hist[k];h.push({t:Date.now(),v:v});if(h.length>80
 function loadBCRA(){
   var iso=function(d){return d.toISOString().slice(0,10);};
   var q='?desde='+iso(new Date(Date.now()-400*864e5))+'&hasta='+iso(new Date(Date.now()+864e5))+'&limit=1000';
-  var ids=SERIES.map(function(s){return s.id;}).concat([MAYORISTA_ID]);
+  var ids=SERIES.map(function(s){return s.id;}).concat([MAYORISTA_ID],MONET.map(function(s){return s.id;}));
   return Promise.allSettled(ids.map(function(id){return getJSON('https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/'+id+q);})).then(function(res){
     var ok=0;
     res.forEach(function(r,i){
@@ -1269,6 +1283,19 @@ function renderRates(){
     return '<div class="row" data-bs="'+s.id+'"><div class="t"><b>'+esc(s.name)+'</b><span>'+fdate(last.d)+'</span></div><div class="sp">'+sparkDays(p,TSR)+'</div>'+'<div class="p"><b>'+nf(2).format(last.v)+' %</b><span>TNA</span></div>'+(prev?pillBps(last.v-prev.v):'')+'</div>';
   }).join('');
 }
+var MONET=[{id:1,name:'Reservas',u:'USD M',k:'usd'},{id:15,name:'Base monet.',u:'$ billones',k:'ars'},{id:16,name:'Circulación',u:'$ billones',k:'ars'},{id:21,name:'Depósitos',u:'$ billones',k:'ars'},{id:24,name:'Dep. a plazo',u:'$ billones',k:'ars'},{id:26,name:'Préstamos',u:'$ billones',k:'ars'},{id:17,name:'Billetes',u:'$ billones',k:'ars'}];
+var MSR=365;try{var _m=parseInt(localStorage.getItem('tablero-msr'),10);if(_m===30||_m===90||_m===365)MSR=_m;}catch(e){}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#msr .brs');if(!t)return;MSR=+t.getAttribute('data-q');try{localStorage.setItem('tablero-msr',MSR);}catch(x){}renderMons();});
+function renderMons(){
+  var el=$('#mons');if(!el)return;
+  var bs=document.querySelectorAll('#msr .brs');for(var i=0;i<bs.length;i++)bs[i].className='brs'+(+bs[i].getAttribute('data-q')===MSR?' on':'');
+  el.innerHTML=MONET.map(function(s){
+    var p=S.bcra[s.id];
+    if(!p)return '<div class="row"><div class="t"><b title="'+esc(s.name)+'">'+esc(s.name)+'</b><span>Sin datos</span></div></div>';
+    var last=p[p.length-1],prev=p[p.length-2],v=s.k==='usd'?nf(0).format(last.v):nf(2).format(last.v/1e6);
+    return '<div class="row"><div class="t"><b title="'+esc(s.name)+'">'+esc(s.name)+'</b><span>'+fdate(last.d)+'</span></div><div class="sp">'+sparkDays(p,MSR)+'</div><div class="p"><b>'+v+'</b><span>'+s.u+'</span></div>'+(prev?pill((last.v-prev.v)/prev.v*100,' %',2):'')+'</div>';
+  }).join('');
+}
 function chipHTML(b){return '<span class="chip'+(b.me?' me':'')+'">'+esc(b.name)+'</span>';}
 var lastTape='',evT=null,evI=0,EVDW=5000;
 function evDay(t){var d=new Date(t),n=new Date(),y=new Date(n.getTime()-864e5);
@@ -1430,7 +1457,7 @@ function stockList(el,rows){
   }).join(''):'<div class="empty">Sin datos</div>';
 }
 /* ---------- bonos: flujos y precios de compararfondos.com.ar (BYMA); TIR y duration se calculan acá ---------- */
-var BON_U='https://compararfondos.com.ar/api/bonos',BKEY='tablero-bonos-v1',BONG=recall('tablero-bonos-g')||'pesos',BONSEL=null;
+var BON_W='',BON_U='https://compararfondos.com.ar/api/bonos',BKEY='tablero-bonos-v1',BONG=recall('tablero-bonos-g')||'pesos',BONSEL=null;
 function isoD(t){var p=String(t).split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;}
 function xirr(P,fl,t0){ /* TIR efectiva anual, base 365 */
   var f=function(r){var v=-P,i;for(i=0;i<fl.length;i++)v+=fl[i].m/Math.pow(1+r,(fl[i].d-t0)/365);return v;},lo=-0.95,hi=20,m=0,i;
@@ -1480,7 +1507,8 @@ function loadBPX(){
   });
 }
 function loadBON(){
-  return getJSON(BON_U).then(function(j){
+  /* directo a compararfondos; si la red del usuario lo bloquea, cae al Worker propio (BON_W) */
+  return getJSON(BON_U).catch(function(e){if(!BON_W)throw e;return getJSON(BON_W);}).then(function(j){
     if(!j||!Array.isArray(j.bonds))throw new Error('formato');
     var jj={bonds:j.bonds.filter(bonGrupo).map(function(b){return {ticker:b.ticker,tipo:b.tipo,moneda:b.moneda,precio:b.precio,pctChange:b.pctChange,vencimiento:b.vencimiento,flujos:b.flujos,precioStale:b.precioStale};}),rueda:j.rueda};
     var r=bonBuild(jj);if(!r.rows.length)throw new Error('sin especies');
@@ -1834,7 +1862,7 @@ function renderTkr(){
 }
 function renderAll(){
   renderMay();fxCard('#c-mep',S.fx.mep,'mep');fxCard('#c-ccl',S.fx.ccl,'ccl');renderCau();renderPFW();
-  renderRates();renderPF();renderFCI();renderBonos();renderBanks();renderLic();renderHome();renderRP();renderMU();renderTkr();renderBrecha();
+  renderRates();renderMons();renderPF();renderFCI();renderBonos();renderBanks();renderLic();renderHome();renderRP();renderMU();renderTkr();renderBrecha();
   stockList($('#up'),S.stocks.up);stockList($('#down'),S.stocks.down);
 }
 
