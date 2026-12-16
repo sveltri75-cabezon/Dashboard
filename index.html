@@ -575,7 +575,7 @@ html.w #rates .row{padding:6px 0}html.w .fr{padding:7px 0}
       <h3>Instalar como app</h3>
       <p>En el menú del navegador elegí <b>Agregar a pantalla de inicio</b>. Se abre sin barra del navegador y se actualiza sola al cerrarla y volver a abrirla.</p>
       <h3>Fuentes</h3>
-      <p>BCRA, MAE, data912, ArgentinaDatos, CriptoYa, DolarApi, compararfondos y las páginas públicas de cada banco. La información es orientativa y no constituye asesoramiento financiero.</p>
+      <p>BCRA, MAE, data912, ArgentinaDatos, CriptoYa, DolarApi, rendimientos.co y las páginas públicas de cada banco. La información es orientativa y no constituye asesoramiento financiero.</p>
     </section>
     <section data-src="bon" class="card deskonly" data-tab="bonos"><h2>Bonos tasa fija <i>TIR · pesos</i></h2><div class="bsc" id="bf"></div></section>
     <section data-src="bon" class="card deskonly" data-tab="bonos"><h2>Bonos hard dólar <i>TIR · USD D</i></h2><div class="bsc" id="bh"></div></section>
@@ -608,7 +608,7 @@ html.w #rates .row{padding:6px 0}html.w .fr{padding:7px 0}
 <script>
 (function(){
 'use strict';
-var VER='2026-12-11.1';
+var VER='2026-12-16.3';
 var REFRESH=30*1000, SLOW=5*60*1000, FCI_EVERY=15*60*1000,BON_EVERY=5*60*1000,LIC_EVERY=5*60*1000, RP_EVERY=10*60*1000, MU_EVERY=2*60*1000, MU_U='https://rendimientos.co/api/mundo', RP_U='https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais', API='https://data912.com';
 var $=function(s,r){return (r||document).querySelector(s);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -1134,8 +1134,8 @@ var BANK_DEFS=[
   {key:'bna',name:'Banco Nación',url:BNA_URL,parse:parseICBC},
   {key:'bbva',name:'BBVA',url:BBVA_URL,parse:parseBBVA},
   {key:'brubank',name:'Brubank',url:BRU_URL,parse:parseBrubank},
-  {key:'cocos',name:'Cocos Bank',url:COCOS_URL,parse:parseCocos},
-  {key:'reba',name:'Reba',url:REBA_URL,parse:parseICBC}
+  {key:'cocos',name:'Cocos Bank',url:COCOS_URL,parse:parseCocos}
+  /* Reba fuera de la tarjeta hasta tener una fuente que responda: {key:'reba',name:'Reba',url:REBA_URL,parse:parseICBC} */
 ];
 var BANKS={},BK_MER='tablero-bk-meridian-v1';
 function fmtOld(t){var d=new Date(t),f=function(x){return x.toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit'});};return (f(d)===f(new Date())?'':f(d)+' ')+hhmm(t);}
@@ -1456,8 +1456,8 @@ function stockList(el,rows){
     return '<div class="sr'+(i>=5?' xr':'')+'"><b>'+esc(r.symbol)+'</b><span class="p">'+nf(r.c%1?2:0).format(r.c)+'</span>'+pill(r.pct_change)+'</div>';
   }).join(''):'<div class="empty">Sin datos</div>';
 }
-/* ---------- bonos: flujos y precios de compararfondos.com.ar (BYMA); TIR y duration se calculan acá ---------- */
-var BON_W='',BON_U='https://compararfondos.com.ar/api/bonos',BKEY='tablero-bonos-v1',BONG=recall('tablero-bonos-g')||'pesos',BONSEL=null;
+/* ---------- bonos: flujos de rendimientos.co/api/config (compararfondos dejó de funcionar), precios en vivo de data912; TIR y duration se calculan acá ---------- */
+var BON_U='https://rendimientos.co/api/config',BKEY='tablero-bonos-v1',BONG=recall('tablero-bonos-g')||'pesos',BONSEL=null;
 function isoD(t){var p=String(t).split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;}
 function xirr(P,fl,t0){ /* TIR efectiva anual, base 365 */
   var f=function(r){var v=-P,i;for(i=0;i<fl.length;i++)v+=fl[i].m/Math.pow(1+r,(fl[i].d-t0)/365);return v;},lo=-0.95,hi=20,m=0,i;
@@ -1477,7 +1477,7 @@ function bonGrupo(b){
   if(t==='Soberano'&&b.moneda==='USD'&&/D$/.test(k))return /^BP/.test(k)?'bop':'usd';
   return '';
 }
-function bonLey(k){return /^(AL|AE)\d/.test(k)?'Ley Argentina':/^GD\d/.test(k)?'Ley Nueva York':'BOPREAL';}
+function bonLey(k){return /^(AL|AE|AO|AN)\d/.test(k)?'Ley Argentina':/^GD\d/.test(k)?'Ley Nueva York':'BOPREAL';}
 /* TNA (base 365): bullet → interés simple (VF/precio − 1) × 365 / días; con cupones → la TEA llevada a TNA con capitalización cada 30 días */
 function bonTna(P,fl,t0,y){
   if(fl.length===1){var d=fl[0].d-t0;return d>0?(fl[0].m/P-1)*365/d*100:NaN;}
@@ -1506,10 +1506,29 @@ function loadBPX(){
     if(S.bonJ){try{S.bon=bonBuild(S.bonJ);}catch(e){}}
   });
 }
+/* rendimientos.co trae solo flujos (sin precios confiables): letras (un pago al vencimiento) y soberanos en USD (se cotizan con ticker D). Los precios salen de data912; sin precio en vivo la especie no se muestra. CER: falta el índice CER de hoy, queda pendiente. */
+/* Maestro propio de letras (pago final por cada 100 VN, fijo desde la emisión). Completa a rendimientos.co, que no actualiza las letras nuevas. Para sumar una letra: agregar [ticker, vencimiento, pago final]. Corte: 15/12/2026. */
+var LET_M=[['T15E7','2027-01-15',161.1038],['S29E7','2027-01-29',111.684903],['S16F7','2027-02-16',105.667704],['S26F7','2027-02-26',108.36762],['S16A7','2027-04-16',109.864854],['T30A7','2027-04-30',157.341],['T31Y7','2027-05-31',151.5628],['T30J7','2027-06-30',156.0373],['S16L7','2027-07-16',120.444356],['S31G7','2027-08-31',124.487041]];
+function bonAdapt(j){
+  var hoy=isoD(arNow().date),out=[],visto={};
+  LET_M.forEach(function(x){
+    if(isoD(x[1])<=hoy)return;
+    visto[x[0]]=1;out.push({ticker:x[0],tipo:'LECAP',moneda:'ARS',precio:null,pctChange:0,vencimiento:x[1],flujos:[{fecha:x[1],monto:x[2]}]});
+  });
+  if(!j||!j.lecaps||!Array.isArray(j.lecaps.letras)||!j.soberanos||typeof j.soberanos!=='object')throw new Error('formato');
+  j.lecaps.letras.forEach(function(x){
+    if(!x||x.activo===false||!x.ticker||visto[x.ticker]||!(x.pago_final>0)||!/^\d{4}-\d\d-\d\d$/.test(x.fecha_vencimiento||'')||isoD(x.fecha_vencimiento)<=hoy)return;
+    out.push({ticker:x.ticker,tipo:'LECAP',moneda:'ARS',precio:null,pctChange:0,vencimiento:x.fecha_vencimiento,flujos:[{fecha:x.fecha_vencimiento,monto:x.pago_final}]});
+  });
+  Object.keys(j.soberanos).forEach(function(k){
+    var o=j.soberanos[k];if(!o||!Array.isArray(o.flujos)||!o.flujos.length)return;
+    out.push({ticker:k+'D',tipo:'Soberano',moneda:'USD',precio:null,pctChange:0,vencimiento:o.vencimiento,flujos:o.flujos});
+  });
+  return {bonds:out};
+}
 function loadBON(){
-  /* directo a compararfondos; si la red del usuario lo bloquea, cae al Worker propio (BON_W) */
-  return getJSON(BON_U).catch(function(e){if(!BON_W)throw e;return getJSON(BON_W);}).then(function(j){
-    if(!j||!Array.isArray(j.bonds))throw new Error('formato');
+  return getJSON(BON_U).then(function(j){
+    j=bonAdapt(j);
     var jj={bonds:j.bonds.filter(bonGrupo).map(function(b){return {ticker:b.ticker,tipo:b.tipo,moneda:b.moneda,precio:b.precio,pctChange:b.pctChange,vencimiento:b.vencimiento,flujos:b.flujos,precioStale:b.precioStale};}),rueda:j.rueda};
     var r=bonBuild(jj);if(!r.rows.length)throw new Error('sin especies');
     S.bonJ=jj;S.bon=r;S.bonErr=null;S.bonT=Date.now();store(BKEY,{t:Date.now(),j:jj});
@@ -1563,7 +1582,7 @@ function bonVal(r,k){return k==='t'?r.t:k==='days'?(r.bullet?r.days:null):k==='d
 function bonOrd(rows,key){var s=BSORT[key];return rows.slice().sort(function(a,b){var x=bonVal(a,s.k),y=bonVal(b,s.k);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x<y?-1:x>y?1:0)*s.d;});}
 function bonHd(key,k,lab){var s=BSORT[key],on=s.k===k;return 'data-k="'+k+'" data-s="'+key+'"'+(on?' class="on"':'')+'>'+lab+(on?(s.d>0?'▴':'▾'):'');}
 function bonDesk(rows,key){
-  if(!rows.length)return S.bonErr&&!S.bon?na():'<div class="empty">Cargando…</div>';
+  if(!rows.length)return S.bon||S.bonErr?na():'<div class="empty">Cargando…</div>';
   rows=bonOrd(rows,key);var pf=key==='bf';
   var th=pf?'<th '+bonHd(key,'t','Especie')+'</th><th '+bonHd(key,'p','Precio')+'</th><th '+bonHd(key,'dv','Días')+'</th><th '+bonHd(key,'y','TIR')+'</th><th title="Bullet: interés simple sobre días/365. Con cupones: TEA convertida a TNA con capitalización cada 30 días" '+bonHd(key,'tna','TNA')+'</th><th '+bonHd(key,'pc','Var.')+'</th>'
     :'<th '+bonHd(key,'t','Especie')+'</th><th '+bonHd(key,'p','Precio')+'</th><th '+bonHd(key,'y','TIR')+'</th><th '+bonHd(key,'dm','Dur.')+'</th><th '+bonHd(key,'pc','Var.')+'</th>';
@@ -1580,7 +1599,7 @@ function renderBonos(){
   if($('#bs'))$('#bs').textContent=T[1];
   if($('#bct'))$('#bct').firstChild.nodeValue=T[2]+' ';
   var l=$('#bl2'),ch=$('#bch'),lg=$('#blg');if(!l)return;
-  if(!rows.length){l.innerHTML=S.bonErr&&!S.bon?na():'<div class="empty">Cargando…</div>';if(ch)ch.innerHTML='';if(lg)lg.innerHTML='';return;}
+  if(!rows.length){l.innerHTML=S.bon||S.bonErr?na():'<div class="empty">Cargando…</div>';if(ch)ch.innerHTML='';if(lg)lg.innerHTML='';return;}
   var sorted=bonOrd(rows,'m'),stale=false;
   var h='<div class="bo h"><div '+bonHd('m','t','Especie')+'</div><div '+bonHd('m','p','Precio')+'</div><div '+bonHd('m','days','Días')+'</div><div '+bonHd('m','dm','Dur.')+'</div><div '+bonHd('m','y','TIR')+'</div><div '+bonHd('m','pc','Var.')+'</div></div>';
   sorted.forEach(function(r){
